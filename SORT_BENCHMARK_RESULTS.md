@@ -27,7 +27,7 @@ Fill in the exact environment used for each new run.
 | --- | --- | ---: | --- | --- | --- | --- | --- |
 | Hygon BW | TBD | TBD | TBD | TBD | TBD | `8fdc69ea99e` | TBD |
 | MetaX C550 | TBD | TBD | TBD | TBD | TBD | `8fdc69ea99e` | TBD |
-| MThreads S5000 | TBD | TBD | TBD | TBD | TBD | `8fdc69ea99e` | TBD |
+| MThreads S5000 | MTT S5000 (81,829 MiB) | 60 | `2.9.1+musa5.2.0` / `torch_musa 2.9.1+a18d871` | Triton `3.6.0` / FlagTree `0.7.0+mthreads3.6` | MUSA toolkit/runtime `5.2.0` / `torchada 0.1.112` | `8fdc69ea99e` | 2026-12-23 |
 | PPU ZW810E | PPU-ZW810E | 64 | 2.10.0 | Triton 3.6.0 / FlagTree 0.7.0+ppu3.6 | Driver 1.3.2-d7f5a2 / PPU SDK v2.1.0 (CUDA 13.0) | `8fdc69ea99e` | 2026-12-23 |
 
 ## Benchmark Protocol
@@ -69,7 +69,7 @@ Recording rules:
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Hygon BW | 90 | | | | |
 | MetaX C550 | 90 | | | | |
-| MThreads S5000 | 90 | | | | |
+| MThreads S5000 | 90 | 0.633× | 191.130× | 2.507× | 86 / 90 |
 | PPU ZW810E | 90 | 1.131× | 7.535× | 2.519× | 90 / 90 |
 
 ### Kernel (`--mode kernel`)
@@ -78,7 +78,7 @@ Recording rules:
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Hygon BW | 90 | | | | |
 | MetaX C550 | 90 | | | | |
-| MThreads S5000 | 90 | | | | |
+| MThreads S5000 | 90 | 0.641× | 157.635× | 2.409× | 88 / 90 |
 | PPU ZW810E | 90 | 1.105× | 5.227× | 2.236× | 90 / 90 |
 
 ## Detailed Results
@@ -249,12 +249,12 @@ Recording rules:
 
 | Mode | Operator | Measurements | Min | Max | Geometric mean | Speedup ≥ 0.95× |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| `cudagraph` | `sort` | 45 | | | | |
-| `cudagraph` | `sort_stable` | 45 | | | | |
-| `cudagraph` | both | 90 | | | | |
-| `kernel` | `sort` | 45 | | | | |
-| `kernel` | `sort_stable` | 45 | | | | |
-| `kernel` | both | 90 | | | | |
+| `cudagraph` | `sort` | 45 | 0.979× | 3.034× | 1.676× | 45 / 45 |
+| `cudagraph` | `sort_stable` | 45 | 0.633× | 191.130× | 3.750× | 41 / 45 |
+| `cudagraph` | both | 90 | 0.633× | 191.130× | 2.507× | 86 / 90 |
+| `kernel` | `sort` | 45 | 0.957× | 3.800× | 1.616× | 45 / 45 |
+| `kernel` | `sort_stable` | 45 | 0.641× | 157.635× | 3.591× | 43 / 45 |
+| `kernel` | both | 90 | 0.641× | 157.635× | 2.409× | 88 / 90 |
 
 <details>
 <summary>Per-shape speedup tables</summary>
@@ -263,66 +263,66 @@ Recording rules:
 
 | Shape (M, N) | INT16 | INT32 | FP16 | FP32 | BF16 |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `(64, 64)` | | | | | |
-| `(256, 256)` | | | | | |
-| `(1024, 1024)` | | | | | |
-| `(4096, 4096)` | | | | | |
-| `(1024, 65536)` | | | | | |
-| `(1024, 1)` | | | | | |
-| `(1024, 512)` | | | | | |
-| `(16, 131072)` | | | | | |
-| `(8, 262144)` | | | | | |
+| `(64, 64)` | 2.697× | 1.900× | 2.561× | 2.067× | 2.974× |
+| `(256, 256)` | 2.152× | 2.766× | 2.134× | 3.034× | 2.403× |
+| `(1024, 1024)` | 2.170× | 1.481× | 2.101× | 1.599× | 2.290× |
+| `(4096, 4096)` | 1.788× | 1.602× | 1.453× | 1.592× | 1.438× |
+| `(1024, 65536)` | 1.200× | 1.518× | 1.019× | 1.427× | 1.055× |
+| `(1024, 1)` | 1.656× | 1.792× | 1.588× | 1.660× | 1.630× |
+| `(1024, 512)` | 2.817× | 2.586× | 2.677× | 2.766× | 2.970× |
+| `(16, 131072)` | 1.059× | 1.022× | 1.035× | 1.036× | 1.044× |
+| `(8, 262144)` | 1.025× | 0.990× | 1.006× | 0.979× | 1.013× |
 
 **CUDA Graph — `sort_stable`**
 
 | Shape (M, N) | INT16 | INT32 | FP16 | FP32 | BF16 |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `(64, 64)` | | | | | |
-| `(256, 256)` | | | | | |
-| `(1024, 1024)` | | | | | |
-| `(4096, 4096)` | | | | | |
-| `(1024, 65536)` | | | | | |
-| `(1024, 1)` | | | | | |
-| `(1024, 512)` | | | | | |
-| `(16, 131072)` | | | | | |
-| `(8, 262144)` | | | | | |
+| `(64, 64)` | 6.117× | 7.911× | 6.112× | 7.949× | 8.116× |
+| `(256, 256)` | 5.635× | 13.645× | 5.631× | 13.753× | 7.577× |
+| `(1024, 1024)` | 1.974× | 2.498× | 1.945× | 2.508× | 0.692× |
+| `(4096, 4096)` | 1.790× | 1.601× | 1.449× | 1.600× | 0.633× |
+| `(1024, 65536)` | 1.248× | 1.565× | 1.045× | 1.487× | 1.076× |
+| `(1024, 1)` | 95.872× | 189.189× | 93.973× | 191.130× | 94.212× |
+| `(1024, 512)` | 5.241× | 8.912× | 4.988× | 8.863× | 5.223× |
+| `(16, 131072)` | 1.059× | 1.020× | 1.036× | 1.035× | 0.934× |
+| `(8, 262144)` | 1.025× | 0.998× | 1.004× | 0.999× | 0.934× |
 
 **Kernel — `sort`**
 
 | Shape (M, N) | INT16 | INT32 | FP16 | FP32 | BF16 |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `(64, 64)` | | | | | |
-| `(256, 256)` | | | | | |
-| `(1024, 1024)` | | | | | |
-| `(4096, 4096)` | | | | | |
-| `(1024, 65536)` | | | | | |
-| `(1024, 1)` | | | | | |
-| `(1024, 512)` | | | | | |
-| `(16, 131072)` | | | | | |
-| `(8, 262144)` | | | | | |
+| `(64, 64)` | 3.800× | 1.885× | 2.578× | 2.090× | 2.948× |
+| `(256, 256)` | 2.227× | 2.760× | 2.164× | 3.047× | 2.435× |
+| `(1024, 1024)` | 1.626× | 1.318× | 1.585× | 1.421× | 1.728× |
+| `(4096, 4096)` | 1.801× | 1.582× | 1.455× | 1.568× | 1.441× |
+| `(1024, 65536)` | 1.225× | 1.511× | 1.011× | 1.433× | 1.028× |
+| `(1024, 1)` | 1.677× | 1.540× | 1.680× | 1.516× | 1.750× |
+| `(1024, 512)` | 2.372× | 2.579× | 2.251× | 2.749× | 2.523× |
+| `(16, 131072)` | 0.982× | 1.015× | 0.997× | 1.009× | 1.009× |
+| `(8, 262144)` | 0.957× | 0.989× | 0.970× | 0.988× | 0.982× |
 
 **Kernel — `sort_stable`**
 
 | Shape (M, N) | INT16 | INT32 | FP16 | FP32 | BF16 |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `(64, 64)` | | | | | |
-| `(256, 256)` | | | | | |
-| `(1024, 1024)` | | | | | |
-| `(4096, 4096)` | | | | | |
-| `(1024, 65536)` | | | | | |
-| `(1024, 1)` | | | | | |
-| `(1024, 512)` | | | | | |
-| `(16, 131072)` | | | | | |
-| `(8, 262144)` | | | | | |
+| `(64, 64)` | 6.912× | 8.770× | 6.658× | 8.687× | 9.550× |
+| `(256, 256)` | 5.899× | 14.337× | 5.805× | 14.300× | 7.873× |
+| `(1024, 1024)` | 1.495× | 2.253× | 1.488× | 2.250× | 0.670× |
+| `(4096, 4096)` | 1.801× | 1.582× | 1.453× | 1.568× | 0.641× |
+| `(1024, 65536)` | 1.215× | 1.538× | 1.016× | 1.429× | 1.022× |
+| `(1024, 1)` | 66.680× | 157.524× | 79.413× | 157.635× | 68.699× |
+| `(1024, 512)` | 4.460× | 9.017× | 4.316× | 8.872× | 5.149× |
+| `(16, 131072)` | 0.984× | 1.009× | 0.994× | 1.008× | 0.961× |
+| `(8, 262144)` | 0.957× | 0.991× | 0.972× | 0.988× | 0.955× |
 
 </details>
 
 #### Raw output and notes
 
-- CUDA Graph JSON/log: TBD
-- Kernel JSON/log: TBD
-- MUSA Graph timing shim used: TBD
-- Reruns / outliers / non-contiguous checks: TBD
+- CUDA Graph JSON/log: `/tmp/mthreads_sort_cudagraph_benchmark_sort.json` and `/tmp/mthreads_sort_cudagraph_benchmark_sort.log` (90 records; pytest `2 passed in 247.66s`).
+- Kernel JSON/log: `/tmp/mthreads_sort_kernel_benchmark_sort.json` and `/tmp/mthreads_sort_kernel_benchmark_sort.log` (90 records; pytest `2 passed in 183.44s`).
+- MUSA Graph timing shim used: Yes (supplemental) — `benchmark/conftest.py::setup_once` imported `torchada 0.1.112` to provide CUDA-to-MUSA graph aliases. Its optional C++ ops failed to compile (`cmath` not found), but all 90 graph captures completed successfully. Benchmarked `benchmark/sort` @ `57aba3fde` (code base `8fdc69ea99e`).
+- Reruns / outliers / non-contiguous checks: No reruns; results are reported as measured. BF16 `sort_stable` is the reproducible slowdown (kernel `(1024, 1024)` 0.670× and `(4096, 4096)` 0.641×; cudagraph 0.692× and 0.633×; `(16, 131072)` and `(8, 262144)` also measured 0.934× in cudagraph) because `_mthreads/ops/bf16_sort.py` routes stable BF16 requests to `stable_rows`. Non-contiguous FP32 `(1024, 32768)` with stride `(65536, 2)` matched native MUSA values, indices, gather and permutation checks (and CPU stable indices); kernel timings were `sort` 14.827 vs 10.315 ms (1.437×) and `sort_stable` 15.020 vs 10.338 ms (1.453×).
 
 ### PPU ZW810E
 
